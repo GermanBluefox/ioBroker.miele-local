@@ -364,6 +364,12 @@ engineering work of the projects `MieleRESTServer` (akappner),
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### 0.7.0 (2026-12-02)
+- (SmarthomeElektroniker) Control: on **HTTP 404** the comment `c` of a rejected command now states clearly that the module offers no local DOP2 control (read-only, EK057 class) instead of the misleading „is MobileStart enabled?“ question. Other HTTP errors keep the MobileStart hint. Thanks to gr2m for the detailed field report (Issue #25)
+- (SmarthomeElektroniker) New state `info.localControl`, derived from `xkmType`: `no` for the read-only EK057 class, `yes` for the EK057S class (DOP2 and commands accepted), `unknown` otherwise — so you can see at a glance whether your appliance is locally controllable
+- (SmarthomeElektroniker) `DishWasherProgramId` 217 added as a placeholder (`unknown_217`) until the programme name is known (Issue #25)
+- (SmarthomeElektroniker) README: note for US accounts (log in with country `us`, GroupKey read from region EU, no US REST host) and a table of known appliances by XKM type (EK057 read-only vs. EK057S full DOP2 control)
+
 ### 0.6.1 (2026-11-24)
 - (SmarthomeElektroniker) `state.mobileStart` read the wrong element of `RemoteEnable`. The appliance reports `[remote control, SmartGrid, MobileStart]` in the same order as the Miele cloud (`fullRemoteControl`, `smartGrid`, `mobileStart`); until now the second element (SmartGrid) was shown as MobileStart, so MobileStart stayed `false` and washing machines with SmartGrid enabled showed it as `true`. New states `state.fullRemoteControl` (all appliances) and `state.smartGrid` (washing machines, dryers, washer-dryers). Thanks to Reinfelderjung for the precise report with raw values
 - (SmarthomeElektroniker) German: washing machine programme 50 (`dark_garments`) is now „Dunkles“ (was „Dunkles/Jeans“, which is programme 10048 `dark_jeans`), as shown on a WCR860. **Visible change:** the German `state.programText` changes accordingly

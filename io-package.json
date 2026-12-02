@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "miele-local",
-    "version": "0.6.1",
+    "version": "0.7.0",
     "titleLang": {
       "en": "Miele@local",
       "de": "Miele@local",
@@ -52,6 +52,10 @@
     "readme": "https://github.com/SmarthomeElektroniker/ioBroker.miele-local/blob/main/README.md",
     "loglevel": "info",
     "news": {
+      "0.7.0": {
+        "en": "HTTP 404 on a command now says the module offers no local DOP2 control (read-only, EK057 class) instead of asking about MobileStart (thanks gr2m, Issue #25). New state info.localControl derived from the WiFi module type (EK057 = no, EK057S = yes). Dishwasher ProgramId 217 added as placeholder. README note for US accounts (login country us, GroupKey from region EU)",
+        "de": "HTTP 404 bei einem Befehl sagt jetzt klar, dass das Modul keine lokale DOP2-Steuerung anbietet (read-only, EK057-Klasse), statt nach MobileStart zu fragen (danke gr2m, Issue #25). Neuer Datenpunkt info.localControl, aus dem WLAN-Modultyp abgeleitet (EK057 = no, EK057S = yes). Geschirrspüler-ProgramId 217 als Platzhalter ergänzt. README-Hinweis für US-Konten (Login-Land us, GroupKey aus Region EU)"
+      },
       "0.6.1": {
         "en": "MobileStart now read from the correct element of RemoteEnable; new states fullRemoteControl and smartGrid (thanks Reinfelderjung). German „Dunkles“ instead of „Dunkles/Jeans“ for washing programme 50, Polish „Expres“/„Expres 20“ (thanks @KPIotr89). After switching on, the appliance is polled faster for 5 min so the selected programme shows up",
         "de": "MobileStart wird jetzt aus dem richtigen Element von RemoteEnable gelesen; neue Datenpunkte fullRemoteControl und smartGrid (danke Reinfelderjung). Deutsch „Dunkles“ statt „Dunkles/Jeans“ für Waschprogramm 50, polnisch „Expres“/„Expres 20“ (danke @KPIotr89). Nach dem Einschalten wird das Gerät 5 min lang schneller abgefragt, damit das gewählte Programm erscheint",

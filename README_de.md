@@ -380,6 +380,12 @@ Reverse-Engineering-Arbeit der Projekte `MieleRESTServer` (akappner),
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
+### 0.7.0 (2026-12-02)
+- (SmarthomeElektroniker) Steuerung: Bei **HTTP 404** steht im Kommentarfeld `c` eines abgelehnten Befehls jetzt klar, dass das Modul keine lokale DOP2-Steuerung anbietet (read-only, EK057-Klasse) – statt der irreführenden Rückfrage „is MobileStart enabled?“. Bei anderen HTTP-Fehlern bleibt der MobileStart-Hinweis. Danke an gr2m für den ausführlichen Field-Report (Issue #25)
+- (SmarthomeElektroniker) Neuer Datenpunkt `info.localControl`, abgeleitet aus `xkmType`: `no` für die read-only-Klasse EK057, `yes` für die Klasse EK057S (DOP2 und Befehle werden angenommen), sonst `unknown` – so sieht man sofort, ob das Gerät lokal steuerbar ist
+- (SmarthomeElektroniker) `DishWasherProgramId` 217 als Platzhalter (`unknown_217`) aufgenommen, bis der Programmname bekannt ist (Issue #25)
+- (SmarthomeElektroniker) README: Hinweis für US-Konten (Login mit Land `us`, GroupKey aus Region EU, kein US-REST-Host) und eine Tabelle bekannter Geräte nach XKM-Typ (EK057 read-only vs. EK057S volle DOP2-Steuerung)
+
 ### 0.6.1 (2026-11-24)
 - (SmarthomeElektroniker) `state.mobileStart` las das falsche Element von `RemoteEnable`. Das Gerät meldet `[Fernsteuerung, SmartGrid, MobileStart]` in derselben Reihenfolge wie die Miele-Cloud (`fullRemoteControl`, `smartGrid`, `mobileStart`); bisher erschien das zweite Element (SmartGrid) als MobileStart, MobileStart blieb also `false`, und Waschmaschinen mit eingeschaltetem SmartGrid zeigten `true`. Neue Datenpunkte `state.fullRemoteControl` (alle Geräte) und `state.smartGrid` (Waschmaschinen, Trockner, Waschtrockner). Danke an Reinfelderjung für den genauen Bericht mit Rohwerten
 - (SmarthomeElektroniker) Deutsch: Waschprogramm 50 (`dark_garments`) heißt jetzt „Dunkles“ (bisher „Dunkles/Jeans“, das ist Programm 10048 `dark_jeans`), wie am WCR860 angezeigt. **Sichtbare Änderung:** der deutsche `state.programText` ändert sich entsprechend
