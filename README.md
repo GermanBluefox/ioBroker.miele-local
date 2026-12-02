@@ -47,6 +47,9 @@ so the page stops at a spinning wheel and you read the address out of the browse
 GroupID and GroupKey are then stored in the instance configuration, the key encrypted. You never
 need this procedure again.
 
+**US accounts.** Log in with country `us`; there is no US REST host, so the adapter reads the
+GroupKey from region **EU**. After that everything runs locally as usual.
+
 **Login fails with `invalid_request … unknown contextId`?** Miele's login service switches between
 two domains during sign-in and loses its session when an ad blocker or strict third-party cookie
 protection interferes. Open the login page in a private window without extensions.
@@ -115,8 +118,12 @@ their buttons with them, VIS can do the same.
 ### `info` — what the appliance is
 
 `connected`, `techType`, `fabNumber`, `matNumber`, `deviceType`, `xkmType`, `xkmVersion`,
-`protocolVersion`, `operatingHours`, and the poll counters `pollTotal`, `pollErrors`,
-`pollRetries`, `pollErrorRate`. `lastError` holds the reason the last request failed.
+`localControl`, `protocolVersion`, `operatingHours`, and the poll counters `pollTotal`,
+`pollErrors`, `pollRetries`, `pollErrorRate`. `lastError` holds the reason the last request failed.
+
+`localControl` is derived from `xkmType` and tells you at a glance whether the appliance can be
+controlled locally: `no` for the read-only EK057 class (every DOP2 write answers 404), `yes` for
+the EK057S class (DOP2 and commands accepted), `unknown` for other or missing module types.
 
 ### `eco` — energy and water
 

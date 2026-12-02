@@ -76,6 +76,24 @@ korrigiert auf #25 (Energie, Wh) und #40 (Wasser, 0,1 l).
 **Push:** Enrollment funktioniert (Subscriptions → 201), aber diese XKM-Module (EK037/EK057) haben
 keinen `/SuperVision`-Endpunkt → es kommen keine Push-Events. Push daher default AUS, „experimentell".
 
+### 6a. Bekannte Geräte: XKM-Typ → lokal read-only vs. volle DOP2-Steuerung
+
+Die Grenze verläuft am Kommunikationsmodul, nicht am Gerät. Module der **EK057**-Klasse sind lokal
+read-only: `/State`, `/Ident`, `/Devices` liefern Daten, aber jeder DOP2-Leaf und jeder
+Schreibbefehl (auch „Licht an") antwortet mit **404**. Die neuere **EK057S**-Klasse nimmt DOP2 und
+Befehle an (200/204). Der Adapter zeigt das abgeleitet in `info.localControl`.
+
+| Gerät | XKM-Modul | DOP2 / Befehle | `info.localControl` | Quelle |
+|---|---|---|---|---|
+| Backofen H 7880 BPX | EK057 08.37 | ❌ 404 (auch Licht) | `no` | Field-Report Issue #25 (gr2m) |
+| Dampfgarer mit Mikrowelle DGC 7880 X | EK057S 09.14 | ✅ 200/204 | `yes` | Field-Report Issue #25 (gr2m) |
+| Herd G7766 | EK057S 09.14 | ✅ 200/204 | `yes` | Field-Report Issue #25 (gr2m) |
+| Backofen H2469BP | EK057 08.37 | ❌ 404 | `no` | eigene Messung |
+
+Der Report bestätigt damit die EK057- vs. EK057S-Unterscheidung. Zusätzlich aus #25: ein US-Konto
+(Login-Land `us`, GroupKey aus Region EU) und ein Geschirrspüler mit `ProgramID 217` (Name noch
+offen, als Platzhalter `unknown_217` geführt).
+
 ## 7. Netzwerk / Ports
 
 - Ausgehend TCP 80 → Geräte (Pflicht); TCP 443 → miele-iot.com nur bei Anmeldung.

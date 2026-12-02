@@ -49,6 +49,9 @@ selbst aus dem Browser heraus.
 GroupID und GroupKey stehen danach in der Instanzkonfiguration, der Schlüssel verschlüsselt.
 Diese Prozedur braucht man nie wieder.
 
+**US-Konten.** Beim Login das Land `us` wählen; einen US-REST-Host gibt es nicht, der Adapter holt
+den GroupKey deshalb aus der Region **EU**. Danach läuft alles wie gewohnt lokal.
+
 **Anmeldung scheitert mit `invalid_request … unknown contextId`?** Mieles Anmeldedienst wechselt
 beim Login zwischen zwei Domains und verliert die Sitzung, wenn ein Werbeblocker oder ein strenger
 Schutz vor Drittanbieter-Cookies dazwischenfunkt. Die Login-Seite dann in einem privaten Fenster
@@ -118,8 +121,13 @@ ihre Knöpfe damit ein und aus, VIS kann das genauso.
 ### `info` – was das Gerät ist
 
 `connected`, `techType`, `fabNumber`, `matNumber`, `deviceType`, `xkmType`, `xkmVersion`,
-`protocolVersion`, `operatingHours`, dazu die Abfragezähler `pollTotal`, `pollErrors`,
-`pollRetries`, `pollErrorRate`. In `lastError` steht, woran die letzte Anfrage scheiterte.
+`localControl`, `protocolVersion`, `operatingHours`, dazu die Abfragezähler `pollTotal`,
+`pollErrors`, `pollRetries`, `pollErrorRate`. In `lastError` steht, woran die letzte Anfrage
+scheiterte.
+
+`localControl` wird aus `xkmType` abgeleitet und zeigt sofort, ob das Gerät lokal steuerbar ist:
+`no` für die read-only-Klasse EK057 (jeder DOP2-Schreibbefehl antwortet mit 404), `yes` für die
+Klasse EK057S (DOP2 und Befehle werden angenommen), `unknown` für andere oder fehlende Modultypen.
 
 ### `eco` – Energie und Wasser
 

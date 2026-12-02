@@ -14,6 +14,7 @@ Checkbox „Datenpunkt-Namen auf Deutsch" aktiv ist (Standard). Enum-Felder gibt
 | `info.deviceType` | Gerätetyp | number | numerischer Gerätetyp (1=Waschm., 7=Spülm., 12=Backofen …) |
 | `info.xkmType` | Kommunikationsmodul-Typ | string | WLAN-Modul, z. B. EK037/EK057 |
 | `info.xkmVersion` | Kommunikationsmodul-Firmware | string | Firmware des Moduls |
+| `info.localControl` | Lokale Steuerung (ja/nein) | string | aus `xkmType` abgeleitet: `no` = read-only EK057, `yes` = EK057S, `unknown` = sonst |
 | `info.protocolVersion` | Protokollversion | number | DOP2/Protokollversion |
 
 ## state (live, aus `/State`)
