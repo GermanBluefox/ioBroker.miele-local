@@ -87,12 +87,13 @@ Befehle an (200/204). Der Adapter zeigt das abgeleitet in `info.localControl`.
 |---|---|---|---|---|
 | Backofen H 7880 BPX | EK057 08.37 | ❌ 404 (auch Licht) | `no` | Field-Report Issue #25 (gr2m) |
 | Dampfgarer mit Mikrowelle DGC 7880 X | EK057S 09.14 | ✅ 200/204 | `yes` | Field-Report Issue #25 (gr2m) |
-| Herd G7766 | EK057S 09.14 | ✅ 200/204 | `yes` | Field-Report Issue #25 (gr2m) |
+| Geschirrspüler G7766 (US) | EK057S 09.14 | ✅ 200/204 | `yes` | Field-Report Issue #25 (gr2m) |
 | Backofen H2469BP | EK057 08.37 | ❌ 404 | `no` | eigene Messung |
 
 Der Report bestätigt damit die EK057- vs. EK057S-Unterscheidung. Zusätzlich aus #25: ein US-Konto
-(Login-Land `us`, GroupKey aus Region EU) und ein Geschirrspüler mit `ProgramID 217` (Name noch
-offen, als Platzhalter `unknown_217` geführt).
+(Login-Land `us`, GroupKey aus Region EU) und der Geschirrspüler G7766 mit `ProgramID 217` =
+„Normal" (direkt nach dem Einschalten vorgewählt). `signalInfo = true` meldete bei ihm eine leere
+PowerDisk, nach dem Austausch wieder `false`.
 
 ## 7. Netzwerk / Ports
 

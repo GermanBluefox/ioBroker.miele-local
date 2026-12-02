@@ -383,7 +383,9 @@ Reverse-Engineering-Arbeit der Projekte `MieleRESTServer` (akappner),
 ### 0.7.0 (2026-12-02)
 - (SmarthomeElektroniker) Steuerung: Bei **HTTP 404** steht im Kommentarfeld `c` eines abgelehnten Befehls jetzt klar, dass das Modul keine lokale DOP2-Steuerung anbietet (read-only, EK057-Klasse) – statt der irreführenden Rückfrage „is MobileStart enabled?“. Bei anderen HTTP-Fehlern bleibt der MobileStart-Hinweis. Danke an gr2m für den ausführlichen Field-Report (Issue #25)
 - (SmarthomeElektroniker) Neuer Datenpunkt `info.localControl`, abgeleitet aus `xkmType`: `no` für die read-only-Klasse EK057, `yes` für die Klasse EK057S (DOP2 und Befehle werden angenommen), sonst `unknown` – so sieht man sofort, ob das Gerät lokal steuerbar ist
-- (SmarthomeElektroniker) `DishWasherProgramId` 217 als Platzhalter (`unknown_217`) aufgenommen, bis der Programmname bekannt ist (Issue #25)
+- (SmarthomeElektroniker) **Datenschutz-Korrektur** im anonymisierten Leaf-Scan (`scanJsonAnonym`): Die BSSID des Access Points in Leaf `14/1568` (Feld 14) wird jetzt zuverlässig maskiert – auch eine rein numerische BSSID, die die MAC-Erkennung nicht sieht. Die Funkdiagnose (Frequenz, Kanal, RSSI) bleibt sichtbar (Issue #25)
+- (SmarthomeElektroniker) Leaf-Scan hängt nicht mehr: Startete ein Scan, während ein EK057S-Gerät aus war, antwortete der Wach-Check dauerhaft mit 500, und der Scan zählte nie wieder. Ein Statuswechsel lässt die Wach-Frage jetzt neu zu. Status 12 (Service / leerer Wassertank, z. B. DGC 7880 X) wird gescannt, statt den Scan zu blockieren (Issue #25)
+- (SmarthomeElektroniker) `DishWasherProgramId` 217 ist „Normal“ (G7766, Issue #25)
 - (SmarthomeElektroniker) README: Hinweis für US-Konten (Login mit Land `us`, GroupKey aus Region EU, kein US-REST-Host) und eine Tabelle bekannter Geräte nach XKM-Typ (EK057 read-only vs. EK057S volle DOP2-Steuerung)
 
 ### 0.6.1 (2026-11-24)

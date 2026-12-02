@@ -32,7 +32,7 @@ Checkbox „Datenpunkt-Namen auf Deutsch" aktiv ist (Standard). Enum-Felder gibt
 | `state.temperature` / `…Zone2` / `…Zone3` | Temperatur | number | °C | Ist-Temperatur je Zone (null = n/v) |
 | `state.targetTemperature` / `…Zone2` / `…Zone3` | Zieltemperatur | number | °C | Soll-Temperatur je Zone |
 | `state.signalDoor` | Tür offen | boolean | | Türsignal |
-| `state.signalInfo` | Info-Signal | boolean | | Info-Signal aktiv |
+| `state.signalInfo` | Info-Signal | boolean | | Info-Signal aktiv. Bei einer EK057S-Spülmaschine (G7766) steht `true` für eine leere PowerDisk; nach dem Austausch wieder `false` (Issue #25) |
 | `state.signalFailure` | Störungssignal | boolean | | Störung/Fehler aktiv |
 | `state.mobileStart` | MobileStart verfügbar | boolean | | MobileStart am Gerät freigegeben (RemoteEnable[2]) |
 | `state.fullRemoteControl` | Fernsteuerung freigegeben | boolean | | Fernsteuerung im Gerätemenü an (RemoteEnable[0] ohne Bit 3) |
