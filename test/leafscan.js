@@ -494,6 +494,14 @@ describe('Leaf-Scan: Export ohne Kennungen', () => {
         '14/1566': { antwortet: true, felder: { 1: 12345678, 2: [1, 2, 3] }, anzahl: 2 },
         '14/1571': { antwortet: true, felder: { 17: 'mac-001D63FFFEAAA2DC', 2: true }, anzahl: 2 },
         '14/1573': { antwortet: true, felder: { 2: [192, 168, 30, 80], 9: 'Mein-WLAN' }, anzahl: 2 },
+        // 14/1568 XkmStateInfo: Funkdiagnose bleibt sichtbar, nur die BSSID (Feld 14) faellt weg.
+        // BSSID hier rein numerisch - die MAC-Erkennung sieht sie nicht, das Feldmuster muss sie
+        // trotzdem zuverlaessig maskieren.
+        '14/1568': {
+            antwortet: true,
+            felder: { 11: 2400, 12: 6, 13: -55, 14: '001122334455' },
+            anzahl: 4,
+        },
         '2/119': { antwortet: true, felder: { 1: 439713 }, anzahl: 1 },
         '2/256': { antwortet: true, felder: { 3: `Datei ${SERIE}.bin`, 4: '00:1d:63:aa:bb:cc' }, anzahl: 2 },
         '2/1585': { antwortet: true, status: 200, fehler: 'x', felder: {}, anzahl: 0, roh: Buffer.from(SERIE).toString('hex') },
@@ -512,6 +520,15 @@ describe('Leaf-Scan: Export ohne Kennungen', () => {
         expect(a['2/256'].felder[4]).to.equal('***');
         expect(a['2/1585'].roh).to.equal('***');
         expect(a['14/1565'].felder[1], 'EUI/MAC 14/1565').to.equal('***');
+    });
+
+    it('maskiert die BSSID in 14/1568 Feld 14, laesst die Funkdiagnose sichtbar', () => {
+        const a = ls.anonymisieren(scan, [SERIE]);
+        expect(JSON.stringify(a)).to.not.include('001122334455');
+        expect(a['14/1568'].felder[14], 'BSSID maskiert').to.equal('***');
+        expect(a['14/1568'].felder[11], 'wifiFreqRange bleibt').to.equal(2400);
+        expect(a['14/1568'].felder[12], 'wifiChannel bleibt').to.equal(6);
+        expect(a['14/1568'].felder[13], 'rssi bleibt').to.equal(-55);
     });
 
     it('laesst alles andere unveraendert und das Original unberuehrt', () => {
