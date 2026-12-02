@@ -58,6 +58,21 @@ describe('Steuerbefehle', () => {
         expect(gesetzt[0].c).to.match(/HTTP 404/);
     });
 
+    it('HTTP 404: Klartext nennt das read-only-Modul, nicht mehr MobileStart (Issue #25)', async () => {
+        const { ctx, gesetzt } = umgebung({ put: async () => 404 });
+        await befehl(ctx);
+        expect(gesetzt[0].c).to.match(/read-only, EK057 class/);
+        expect(gesetzt[0].c).to.not.match(/MobileStart/);
+    });
+
+    it('andere HTTP-Fehler behalten den MobileStart-Hinweis (403)', async () => {
+        const { ctx, gesetzt } = umgebung({ put: async () => 403 });
+        await befehl(ctx);
+        expect(gesetzt[0]).to.include({ val: false, ack: true, q: 0x44 });
+        expect(gesetzt[0].c).to.match(/HTTP 403/);
+        expect(gesetzt[0].c).to.match(/MobileStart/);
+    });
+
     it('Verbindungsfehler: Abschluss mit q=0x42 und Fehlermeldung', async () => {
         const { ctx, gesetzt } = umgebung({
             put: async () => {
