@@ -940,11 +940,12 @@ class MieleLocal extends utils.Adapter {
     }
 
     async applyIdent(deviceId, ident) {
+        let xkmType;
         for (const f of objdef.IDENT_FIELDS) {
-            // "connected" steht in derselben Liste, damit das Objekt angelegt wird, stammt aber
-            // nicht aus dem Ident-Datensatz und hat deshalb keinen Pfad. Ohne diese Zeile wirft
-            // pathGet "path is not iterable" - und weil das die erste Runde ist, blieben ALLE
-            // Gerätedaten leer: Modell, Seriennummer, Firmware.
+            // "connected" und "localControl" stehen in derselben Liste, damit die Objekte angelegt
+            // werden, stammen aber nicht direkt aus dem Ident-Datensatz und haben deshalb keinen
+            // Pfad. Ohne diese Zeile wirft pathGet "path is not iterable" - und weil das die erste
+            // Runde ist, blieben ALLE Gerätedaten leer: Modell, Seriennummer, Firmware.
             if (!f.path) {
                 continue;
             }
@@ -958,7 +959,18 @@ class MieleLocal extends utils.Adapter {
                 if (f.sub === 'techType' && this.devices && this.devices[deviceId] && val) {
                     this.devices[deviceId].techType = String(val);
                 }
+                if (f.sub === 'xkmType' && val) {
+                    xkmType = String(val);
+                }
             }
+        }
+        // Abgeleiteter Datenpunkt: zeigt sofort, ob das Modul lokal steuerbar ist (EK057S) oder
+        // read-only (EK057-Klasse, 404 auf jeden Schreibbefehl). Nur aus dem gelesenen xkmType.
+        if (xkmType !== undefined) {
+            await this.setStateAsync(`${deviceId}.info.localControl`, {
+                val: objdef.localControl(xkmType),
+                ack: true,
+            });
         }
     }
 

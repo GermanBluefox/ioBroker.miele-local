@@ -137,3 +137,38 @@ describe('Datenpunkte aus Leaf-Feldern', () => {
         }
     });
 });
+
+const objdef = require('../lib/objects');
+
+/*
+ * info.localControl: abgeleitet aus dem XKM-Modultyp (Issue #25).
+ *
+ * EK057 (ohne "S") antwortet lokal mit 404 auf jeden DOP2-Schreibbefehl (read-only). EK057S nimmt
+ * DOP2 und Befehle an. Fuer unbekannte/fehlende Modultypen wird nichts behauptet. Es wird nur aus
+ * dem gelieferten xkmType abgeleitet, kein Wert erfunden.
+ */
+describe('info.localControl aus dem XKM-Modultyp', () => {
+    it('EK057 (read-only) → no', () => {
+        expect(objdef.localControl('EK057')).to.equal('no');
+        expect(objdef.localControl('EK057 08.37')).to.equal('no');
+        expect(objdef.localControl('ek057')).to.equal('no');
+    });
+
+    it('EK057S (volle DOP2-Steuerung) → yes', () => {
+        expect(objdef.localControl('EK057S')).to.equal('yes');
+        expect(objdef.localControl('EK057S 09.14')).to.equal('yes');
+    });
+
+    it('unbekannter oder fehlender Modultyp → unknown', () => {
+        expect(objdef.localControl('EK037')).to.equal('unknown');
+        expect(objdef.localControl('')).to.equal('unknown');
+        expect(objdef.localControl(null)).to.equal('unknown');
+        expect(objdef.localControl(undefined)).to.equal('unknown');
+    });
+
+    it('der Datenpunkt info.localControl ist angelegt und nicht beschreibbar', () => {
+        const f = objdef.IDENT_FIELDS.find(x => x.sub === 'localControl');
+        expect(f, 'localControl in IDENT_FIELDS').to.exist;
+        expect(f).to.include({ type: 'string', def: 'unknown' });
+    });
+});
