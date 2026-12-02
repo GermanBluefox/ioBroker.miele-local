@@ -95,6 +95,10 @@ Der Report bestätigt damit die EK057- vs. EK057S-Unterscheidung. Zusätzlich au
 „Normal" (direkt nach dem Einschalten vorgewählt). `signalInfo = true` meldete bei ihm eine leere
 PowerDisk, nach dem Austausch wieder `false`.
 
+**Datenquelle für künftige EK057S-Arbeit (noch nicht ausgewertet):** gr2m hat den vollständigen
+anonymisierten Leaf-Scan des DGC 7880 X (EK057S) veröffentlicht – 80 von 923 Adressen antworten:
+<https://gist.github.com/gr2m/312d6da2167088f0d077a7a2967e8ebe>.
+
 ## 7. Netzwerk / Ports
 
 - Ausgehend TCP 80 → Geräte (Pflicht); TCP 443 → miele-iot.com nur bei Anmeldung.
