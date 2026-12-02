@@ -3890,6 +3890,11 @@ class MieleLocal extends utils.Adapter {
          * Waehrend einer Feinaufzeichnung bleibt das Modul ebenfalls in Ruhe.
          */
         const status = await this.getStateAsync(`${deviceId}.state.status`);
+        // Statuswechsel (z. B. Geraet wird wach): einen frueheren Kontroll-Verzicht aufheben, damit
+        // die Wach-Frage neu gestellt wird und der Scan nicht endlos ohne Zaehlung dreht (Issue #25).
+        if (leafscan.kontrolleBeiStatuswechsel(z, status && status.val)) {
+            this.log.debug(`${deviceId}: leaf scan - status changed, re-checking wake state`);
+        }
         const erlaubt = leafscan.scanErlaubt({
             status: status && status.val,
             seitMs: status ? jetzt - (status.lc || status.ts || jetzt) : 0,

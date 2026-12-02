@@ -193,8 +193,36 @@ describe('Leaf-Scan: langsamer Planer - Tempo und Schutz', () => {
         expect(ls.scanErlaubt({ status: 7, seitMs: 180000, verbunden: true })).to.equal('ruhe');
     });
 
+    it('scannt bei Status 12 (Service / Tank leer) nach der Ruhezeit - haengt nicht (Issue #25)', () => {
+        expect(ls.scanErlaubt({ status: 12, seitMs: 60000, verbunden: true })).to.equal(false);
+        expect(ls.scanErlaubt({ status: 12, seitMs: 600000, verbunden: true })).to.equal('ruhe');
+    });
+
     it('scannt nicht, wenn die normale Abfrage das Geraet nicht erreicht', () => {
         expect(ls.scanErlaubt({ status: 1, seitMs: 3600000, verbunden: false })).to.equal(false);
+    });
+
+    it('hebt den Kontroll-Verzicht beim Statuswechsel auf (Issue #25)', () => {
+        // Geraet war beim Scan-Start AUS, Wach-Check lieferte nur 500 → ohneKontrolle gesetzt.
+        const z = { ohneKontrolle: true, wachBis: 0 };
+        // Erste Beobachtung legt den Status nur ab, aendert nichts.
+        expect(ls.kontrolleBeiStatuswechsel(z, 1)).to.equal(false);
+        expect(z.ohneKontrolle).to.equal(true);
+        // Gleicher Status: kein Wechsel.
+        expect(ls.kontrolleBeiStatuswechsel(z, 1)).to.equal(false);
+        expect(z.ohneKontrolle).to.equal(true);
+        // Geraet wird wach (Status 2): Verzicht faellt, Wachbeleg verfaellt → Kontrollfrage neu.
+        expect(ls.kontrolleBeiStatuswechsel(z, 2)).to.equal(true);
+        expect(z.ohneKontrolle).to.equal(false);
+        expect(z.wachBis).to.equal(0);
+    });
+
+    it('setzt ohne aktiven Verzicht nichts zurueck, merkt sich aber den Status', () => {
+        const z = { ohneKontrolle: false, wachBis: 12345 };
+        expect(ls.kontrolleBeiStatuswechsel(z, 1)).to.equal(false);
+        expect(ls.kontrolleBeiStatuswechsel(z, 5)).to.equal(false);
+        expect(z.wachBis, 'ein gueltiger Wachbeleg bleibt unberuehrt').to.equal(12345);
+        expect(z.statusGesehen).to.equal(5);
     });
 });
 
