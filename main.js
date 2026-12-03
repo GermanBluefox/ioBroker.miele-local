@@ -649,7 +649,9 @@ class MieleLocal extends utils.Adapter {
                 await this.applyIdent(deviceId, ident);
             }
             const cat = objdef.deviceCategory(deviceType);
-            this.log.info(`Device detected: ${cat ? `${cat} - ` : ''}${techType || 'unknown'} (${deviceId}) @ ${f.ip}`);
+            this.log.info(
+                `Device detected: ${cat ? `${cat} - ` : ''}${objdef.modellKurz(techType) || 'unknown'} (${deviceId}) @ ${f.ip}`,
+            );
         }
     }
 
@@ -986,7 +988,8 @@ class MieleLocal extends utils.Adapter {
      */
     kennung(deviceId) {
         const dev = this.devices && this.devices[deviceId];
-        const modell = (dev && dev.techType) || 'appliance';
+        // modellKurz: manche Geraete haengen die Fabrikationsnummer an TechType an (TE100CWP).
+        const modell = (dev && objdef.modellKurz(dev.techType)) || 'appliance';
         return `${modell} …${String(deviceId).slice(-4)}`;
     }
 
@@ -3488,7 +3491,16 @@ class MieleLocal extends utils.Adapter {
             let fields;
             try {
                 const res = await dev.api.readDop2(dev.route, SEC_LEAF.unit, SEC_LEAF.attr);
-                if (res.status !== 200 || !res.headers['x-signature']) {
+                // Einmal je Wechsel ins Debug-Log: ob das Geraet Rest-/Laufzeit auch ueber DOP2
+                // liefert, ist bei Restzeit-Problemen die naechste Frage (Feldbericht 30.11.2026).
+                const secStatus = res.status === 200 && res.headers['x-signature'] ? 200 : res.status;
+                if (dev.secStatusGemeldet !== secStatus) {
+                    dev.secStatusGemeldet = secStatus;
+                    this.log.debug(
+                        `Seconds ${this.kennung(deviceId)}: ${SEC_LEAF.unit}/${SEC_LEAF.attr} HTTP ${secStatus}`,
+                    );
+                }
+                if (secStatus !== 200) {
                     continue;
                 }
                 ({ fields } = dop2.parseLeaf(this.mc.decryptResponse(res.headers['x-signature'], res.body)));
@@ -3617,6 +3629,7 @@ class MieleLocal extends utils.Adapter {
                 try {
                     const state = await dev.api.getState(dev.route);
                     if (state) {
+                        this.stateRohMelden(deviceId, dev, state);
                         await this.applyState(deviceId, state);
                         await this.extendedStateDiagnose(deviceId, state).catch(e =>
                             this.log.debug(`State ${this.kennung(deviceId)}: ExtendedState - ${e.message}`),
@@ -3668,6 +3681,32 @@ class MieleLocal extends utils.Adapter {
             await this.verbucheAbfrage(deviceId, fehler, wiederholt && !fehler);
         }
         await this.setStateAsync('info.connection', { val: ok, ack: true });
+    }
+
+    /**
+     * Rohes /State ins Debug-Log, sobald es sich aendert - nur Diagnose.
+     *
+     * Feldbericht 30.11.2026 (Trockner TE100CWP): Restzeit und Fortschritt blieben nach dem
+     * Programmstart stehen, waehrend der Zeitstempel bei jeder Abfrage neu gesetzt wurde. Ob das
+     * Geraet dabei wirklich immer dieselben Werte meldet, liess sich aus dem Log nicht ablesen -
+     * es stand nur das Ergebnis in den Datenpunkten. Diese Zeile zeigt die Antwort selbst. Eine
+     * Zeile je Aenderung, im Programm also etwa eine je Minute; ohne ExtendedState (siehe
+     * extendedStateDiagnose) und ohne Kennungen.
+     *
+     * @param {string} deviceId Geraete-ID
+     * @param {object} dev Geraeteeintrag
+     * @param {object} state Antwort von /State
+     */
+    stateRohMelden(deviceId, dev, state) {
+        if (!dev) {
+            return;
+        }
+        const text = objdef.stateDiagnose(state);
+        if (!text || dev.stateRohLetzter === text) {
+            return;
+        }
+        dev.stateRohLetzter = text;
+        this.log.debug(`State ${this.kennung(deviceId)}: /State ${text}`);
     }
 
     /**
@@ -3876,6 +3915,9 @@ class MieleLocal extends utils.Adapter {
         const warten = async warum => {
             if (z.warum !== warum) {
                 z.warum = warum;
+                // Auch ins Debug-Log: Feldbericht 30.11.2026 - der Scan wartete im Programm auf
+                // 10 min ohne Statuswechsel, im Log stand dazu nichts.
+                this.log.debug(`${deviceId}: leaf scan ${warum}`);
                 await this.scanSichern(deviceId);
             }
             return 'warten';
