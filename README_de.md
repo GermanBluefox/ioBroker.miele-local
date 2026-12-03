@@ -380,7 +380,7 @@ Reverse-Engineering-Arbeit der Projekte `MieleRESTServer` (akappner),
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### 0.7.0 (2026-12-02)
+### 0.7.0 (2026-12-03)
 - (SmarthomeElektroniker) Steuerung: Bei **HTTP 404** steht im Kommentarfeld `c` eines abgelehnten Befehls jetzt klar, dass das Modul keine lokale DOP2-Steuerung anbietet (read-only, EK057-Klasse) – statt der irreführenden Rückfrage „is MobileStart enabled?“. Bei anderen HTTP-Fehlern bleibt der MobileStart-Hinweis. Danke an gr2m für den ausführlichen Field-Report (Issue #25)
 - (SmarthomeElektroniker) Neuer Datenpunkt `info.localControl`, abgeleitet aus `xkmType`: `no` für die read-only-Klasse EK057, `yes` für die Klasse EK057S (DOP2 und Befehle werden angenommen), sonst `unknown` – so sieht man sofort, ob das Gerät lokal steuerbar ist
 - (SmarthomeElektroniker) **Datenschutz-Korrektur** im anonymisierten Leaf-Scan (`scanJsonAnonym`): Die BSSID des Access Points in Leaf `14/1568` (Feld 14) wird jetzt zuverlässig maskiert – auch eine rein numerische BSSID, die die MAC-Erkennung nicht sieht. Die Funkdiagnose (Frequenz, Kanal, RSSI) bleibt sichtbar (Issue #25)
