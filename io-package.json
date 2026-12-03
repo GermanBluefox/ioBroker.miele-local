@@ -142,19 +142,6 @@
         "pl": "control.powerOn/powerOff włączają i wyłączają teraz tak jak aplikacja Miele: liść DOP2 2/1586 (stan urządzenia), przy HTTP 500 wybudzenie i ponowienie, dotychczasowy UserRequest 2/1583 tylko jako rozwiązanie zapasowe; Dop1 dla ekspresów do kawy z wersją protokołu 2. Efekt jest sprawdzany przez ponowny odczyt statusu, błędy są objaśniane według statusu HTTP (403/404/500), każdy krok trafia do dziennika debugowania",
         "uk": "control.powerOn/powerOff тепер вмикають і вимикають як застосунок Miele: лист DOP2 2/1586 (стан приладу), при HTTP 500 пробудження й повтор, попередній UserRequest 2/1583 лише як запасний варіант; Dop1 для кавомашин із версією протоколу 2. Результат перевіряється повторним читанням статусу, помилки пояснюються за HTTP-статусом (403/404/500), кожен крок записується в журнал налагодження",
         "zh-cn": "control.powerOn/powerOff 现在像 Miele 应用一样开关：DOP2 叶 2/1586（设备状态），遇到 HTTP 500 时唤醒并重试，原来的 UserRequest 2/1583 仅作为后备；协议版本 2 的咖啡机使用 Dop1。通过重新读取状态检查效果，按 HTTP 状态（403/404/500）解释错误，每一步都记录在调试日志中"
-      },
-      "0.4.2": {
-        "en": "Maintenance release: trimmed the version news in io-package.json (repository checker W1032/W2004), no functional change",
-        "de": "Pflege-Release: Versionshinweise im io-package.json gekürzt (Repository-Checker W1032/W2004), keine funktionale Änderung",
-        "ru": "Сервисный выпуск: сокращены заметки о версиях в io-package.json (проверка репозитория W1032/W2004), без функциональных изменений",
-        "pt": "Versão de manutenção: notas de versão em io-package.json reduzidas (verificador do repositório W1032/W2004), sem alteração funcional",
-        "nl": "Onderhoudsrelease: versie-opmerkingen in io-package.json ingekort (repository-checker W1032/W2004), geen functionele wijziging",
-        "fr": "Version de maintenance : notes de version raccourcies dans io-package.json (vérificateur du dépôt W1032/W2004), aucun changement fonctionnel",
-        "it": "Rilascio di manutenzione: note di versione ridotte in io-package.json (controllo del repository W1032/W2004), nessuna modifica funzionale",
-        "es": "Versión de mantenimiento: notas de versión recortadas en io-package.json (comprobador del repositorio W1032/W2004), sin cambios funcionales",
-        "pl": "Wydanie serwisowe: skrócono informacje o wersjach w io-package.json (kontrola repozytorium W1032/W2004), bez zmian funkcjonalnych",
-        "uk": "Сервісний випуск: скорочено примітки до версій у io-package.json (перевірка репозиторію W1032/W2004), без функціональних змін",
-        "zh-cn": "维护版本：精简了 io-package.json 中的版本说明（仓库检查 W1032/W2004），无功能变更"
       }
     },
     "mode": "daemon",
