@@ -32,6 +32,7 @@ const csvBauer = require('./lib/csv');
 const datenpunkte = require('./lib/datenpunkte');
 const { MieleZeitdienst } = require('./lib/zeitdienst');
 const uhrzeit = require('./lib/uhrzeit');
+const { registerUsedResource } = require('./lib/usedResources');
 
 const { MielePushListener } = require('./lib/push');
 const enroll = require('./lib/enroll');
@@ -5317,6 +5318,7 @@ class MieleLocal extends utils.Adapter {
         try {
             await this.zeitdienst.start();
             this.log.info(`Miele time server listening on ${bind || '*'}:${port}`);
+            registerUsedResource(this, 'tcpPort', bind ? { port, bind } : { port }).catch(() => {});
             await this.setStateAsync('info.timeServer.running', { val: true, ack: true });
         } catch (e) {
             this.zeitdienst = null;

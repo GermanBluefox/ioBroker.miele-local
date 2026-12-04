@@ -145,6 +145,7 @@
       }
     },
     "mode": "daemon",
+    "declareUsedResources": true,
     "type": "household",
     "compact": true,
     "connectionType": "local",
