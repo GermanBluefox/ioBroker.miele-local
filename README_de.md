@@ -396,7 +396,7 @@ Reverse-Engineering-Arbeit der Projekte `MieleRESTServer` (akappner),
 	Placeholder for the next version (at the beginning of the line):
 	### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.7.1 (2026-12-04)
 - (SmarthomeElektroniker) Restzeit, die stehen bleibt, wird jetzt geschätzt: Manche Geräte (z. B. der Trockner TE100CWP) melden die Restzeit in `/State` nur beim Programmstart und zählen sie nie herunter. Bleiben die ersten Werte eines laufenden Programms (verstrichene Zeit 0) mindestens 3 Minuten und zwei weitere Abfragen lang unverändert, zählt der Adapter nach der Uhr (nie unter 0, angehalten in der Pause, die Gerätewerte gelten wieder, sobald sie sich ändern). Verstrichene Zeit, Ende und Fortschritt folgen; der neue Datenpunkt `state.remainingEstimated` und eine „≈“-Zeile auf der Gerätekarte zeigen, dass die Werte geschätzt sind. Danke an Merlin123 für den Feldbericht und das Debug-Log
 - (SmarthomeElektroniker) `info.localControl` meldet `no` statt `unknown`, wenn der Leaf-Scan abgeschlossen ist und keine einzige Adresse geantwortet hat, auch bei leerem `xkmType` (ein solches Modul spricht kein DOP2). Danke an Merlin123
 
