@@ -14,7 +14,7 @@ Checkbox „Datenpunkt-Namen auf Deutsch" aktiv ist (Standard). Enum-Felder gibt
 | `info.deviceType` | Gerätetyp | number | numerischer Gerätetyp (1=Waschm., 7=Spülm., 12=Backofen …) |
 | `info.xkmType` | Kommunikationsmodul-Typ | string | WLAN-Modul, z. B. EK037/EK057 |
 | `info.xkmVersion` | Kommunikationsmodul-Firmware | string | Firmware des Moduls |
-| `info.localControl` | Lokale Steuerung (ja/nein) | string | aus `xkmType` abgeleitet: `no` = read-only EK057, `yes` = EK057S, `unknown` = sonst |
+| `info.localControl` | Lokale Steuerung (ja/nein) | string | aus `xkmType` abgeleitet: `no` = read-only EK057, `yes` = EK057S, `unknown` = sonst; sagt der Modultyp nichts, auch `no` nach einem vollständigen Leaf-Scan ohne eine einzige Antwort (mind. eine bestätigte 404-Absage) |
 | `info.protocolVersion` | Protokollversion | number | DOP2/Protokollversion |
 
 ## state (live, aus `/State`)
@@ -25,7 +25,8 @@ Checkbox „Datenpunkt-Namen auf Deutsch" aktiv ist (Standard). Enum-Felder gibt
 | `state.programTypeText` / `state.programType` | Programmart | string/number | | Programmart (Enum) |
 | `state.programText` / `state.programId` | Programmbezeichnung | string/number | | laufendes Programm (Klartext je Gerätetyp) |
 | `state.programPhaseText` / `state.programPhase` | Programmphase | string/number | | Phase (z. B. Vorwäsche, Hauptwäsche, Spülen) |
-| `state.remainingMinutes` | Restzeit | number | min | verbleibende Zeit |
+| `state.remainingMinutes` | Restzeit | number | min | verbleibende Zeit; zählt das Gerät sie im Betrieb nicht weiter, rechnet der Adapter sie hoch (siehe `remainingEstimated`) |
+| `state.remainingEstimated` | Restzeit vom Adapter geschätzt | boolean | | `true`, solange Rest-/verstrichene Zeit, Ende und Fortschritt hochgerechnet sind: Status 5, erstes Wertepaar des Laufs mit Restzeit > 0 und verstrichener Zeit 0, ≥ 3 min Betrieb und ≥ 2 weitere Abfragen unverändert. Pause hält an, Ende/Aus oder neue Gerätewerte beenden es; bei abgelaufener Schätzung Ende = jetzt (`lib/restzeit.js`) |
 | `state.progress` | Programmfortschritt | number | % | seit 0.5.0: verstrichen / (verstrichen + Rest), nur bei Status 5/6, sonst 0 |
 | `state.elapsedMinutes` | Verstrichene Zeit | number | min | seit Programmstart |
 | `state.startInMinutes` | Startvorwahl | number | min | verbleibende Startverzögerung |

@@ -166,6 +166,21 @@ describe('info.localControl aus dem XKM-Modultyp', () => {
         expect(objdef.localControl(undefined)).to.equal('unknown');
     });
 
+    it('vollständiger Leaf-Scan ohne eine Antwort → no, auch bei leerem Modultyp (Merlin123, TE100CWP)', () => {
+        const fertigOhne = { alle: 923, offen: 0, gefunden: 0, absagen: 920 };
+        expect(objdef.localControl('', fertigOhne)).to.equal('no');
+        expect(objdef.localControl(undefined, fertigOhne)).to.equal('no');
+        expect(objdef.localControl('EK037', fertigOhne)).to.equal('no');
+        // noch offen, mit Antworten, leer oder ohne bestaetigte Absage: nichts behaupten
+        expect(objdef.localControl('', { alle: 923, offen: 12, gefunden: 0, absagen: 900 })).to.equal('unknown');
+        expect(objdef.localControl('', { alle: 923, offen: 0, gefunden: 4, absagen: 919 })).to.equal('unknown');
+        expect(objdef.localControl('', { alle: 0, offen: 0, gefunden: 0, absagen: 0 })).to.equal('unknown');
+        expect(objdef.localControl('', { alle: 923, offen: 0, gefunden: 0, absagen: 0 })).to.equal('unknown');
+        expect(objdef.localControl('', null)).to.equal('unknown');
+        // der Modultyp geht vor
+        expect(objdef.localControl('EK057S', fertigOhne)).to.equal('yes');
+    });
+
     it('der Datenpunkt info.localControl ist angelegt und nicht beschreibbar', () => {
         const f = objdef.IDENT_FIELDS.find(x => x.sub === 'localControl');
         expect(f, 'localControl in IDENT_FIELDS').to.exist;

@@ -42,6 +42,7 @@ function objekte({ neu = true } = {}) {
                 m.set(`${geraet}.${sub}`, { type: 'state', common: { name: sub, type: 'boolean' } });
             }
             m.set(`${geraet}.state.progress`, { type: 'state', common: { name: 'Progress', type: 'number', unit: '%' } });
+            m.set(`${geraet}.state.remainingEstimated`, { type: 'state', common: { name: 'Estimated', type: 'boolean' } });
         }
     }
     return m;
@@ -192,6 +193,37 @@ describe('Geräte-Manager', () => {
         expect(z['state.status'].hidden).to.equal(undefined);
         // jede Bedingung haengt an ihrem eigenen Datenpunkt
         expect(z._state_progress.dependsOnStates).to.deep.equal({ v: `${NS}.${OFEN}.state.progress` });
+    });
+
+    it('geschätzte Restzeit: Kennzeichen „≈“ unter der Restzeit, bei 0 „gleich fertig“', () => {
+        const z = zeilen(karte(OFEN), OFEN);
+        const geschaetzt = z._remainingEstimated;
+        const fertig = z._almostDone;
+        expect(geschaetzt.type).to.equal('staticText');
+        expect(geschaetzt.text.de).to.match(/^≈ vom Adapter geschätzt/);
+        expect(fertig.text.de).to.equal('≈ gleich fertig');
+        expect(geschaetzt.dependsOnStates).to.deep.equal({
+            e: `${NS}.${OFEN}.state.remainingEstimated`,
+            r: `${NS}.${OFEN}.state.remainingMinutes`,
+        });
+        const s = (e, r) => ({ e: { val: e }, r: { val: r } });
+        expect(versteckt(geschaetzt, s(true, 80))).to.equal(false);
+        expect(versteckt(fertig, s(true, 80))).to.equal(true);
+        expect(versteckt(geschaetzt, s(true, 0))).to.equal(true);
+        expect(versteckt(fertig, s(true, 0))).to.equal(false);
+        for (const [e, r] of [
+            [false, 80],
+            [false, 0],
+            [null, 0],
+        ]) {
+            expect(versteckt(geschaetzt, s(e, r))).to.equal(true);
+            expect(versteckt(fertig, s(e, r))).to.equal(true);
+        }
+        expect(versteckt(fertig, {})).to.equal(true);
+        // ohne den neuen Datenpunkt (ältere Objekte): keine Zeile
+        const alt = zeilen(karte(OFEN, true, 12, false), OFEN);
+        expect(alt._remainingEstimated).to.equal(undefined);
+        expect(alt._almostDone).to.equal(undefined);
     });
 
     it('Hinweise: Störung, Tür offen, Gerätehinweis - farbig, nur solange sie anstehen', () => {

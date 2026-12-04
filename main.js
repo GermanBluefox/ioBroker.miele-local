@@ -26,6 +26,7 @@ const leafscan = require('./lib/leafscan');
 const { ScanPlaner } = require('./lib/scanplaner');
 const leafverlauf = require('./lib/leafverlauf');
 const ids = require('./lib/ids');
+const restzeit = require('./lib/restzeit');
 const felder = require('./lib/felder');
 const csvBauer = require('./lib/csv');
 const datenpunkte = require('./lib/datenpunkte');
@@ -967,12 +968,42 @@ class MieleLocal extends utils.Adapter {
             }
         }
         // Abgeleiteter Datenpunkt: zeigt sofort, ob das Modul lokal steuerbar ist (EK057S) oder
-        // read-only (EK057-Klasse, 404 auf jeden Schreibbefehl). Nur aus dem gelesenen xkmType.
-        if (xkmType !== undefined) {
-            await this.setStateAsync(`${deviceId}.info.localControl`, {
-                val: objdef.localControl(xkmType),
+        // read-only (EK057-Klasse, 404 auf jeden Schreibbefehl) - siehe localControlSetzen.
+        await this.localControlSetzen(deviceId, xkmType);
+    }
+
+    /**
+     * info.localControl schreiben: aus dem Modultyp, ersatzweise aus einem vollstaendigen
+     * Leaf-Scan ohne eine einzige Antwort (siehe objects.localControl).
+     *
+     * @param {string} deviceId Geraete-ID
+     * @param {string} [xkmType] eben gelesener Modultyp; fehlt er, gilt info.xkmType
+     */
+    async localControlSetzen(deviceId, xkmType) {
+        try {
+            if (!xkmType) {
+                const gemerkt = await this.getStateAsync(`${deviceId}.info.xkmType`);
+                xkmType = gemerkt && gemerkt.val ? String(gemerkt.val) : '';
+            }
+            let scan = null;
+            const roh = await this.getStateAsync(ids.s(deviceId, 'scanJson'));
+            if (roh && roh.val) {
+                try {
+                    const bisher = JSON.parse(String(roh.val)) || {};
+                    // Bestaetigte Absagen (404/101): nur sie belegen, dass das Modul DOP2 ablehnt -
+                    // Stoerungen und Ueberlast allein beweisen nichts.
+                    const absagen = Object.values(bisher).filter(x => leafscan.bestaetigungen(x) > 0).length;
+                    scan = { ...leafscan.fortschritt(bisher), absagen };
+                } catch {
+                    scan = null;
+                }
+            }
+            await this.setStateChangedAsync(`${deviceId}.info.localControl`, {
+                val: objdef.localControl(xkmType, scan),
                 ack: true,
             });
+        } catch (e) {
+            this.log.debug(`${this.kennung(deviceId)}: localControl not updated - ${e.message}`);
         }
     }
 
@@ -1091,6 +1122,9 @@ class MieleLocal extends utils.Adapter {
         // Restzeit eines ausgeschalteten/fertigen Geraets ist ein Ueberbleibsel - siehe
         // objects.restzeitBereinigen. Vor dem Dekodieren, damit auch das Programmende stimmt.
         state = objdef.restzeitBereinigen(state);
+        // Steht die Restzeit im laufenden Programm still, rechnet der Adapter sie hoch - siehe
+        // lib/restzeit.js. Ebenfalls vor dem Dekodieren: Programmende und Fortschritt folgen dann.
+        state = await this.restzeitSchaetzen(deviceId, state);
         // Fuer die Einschalt-Erkennung: was stand vorher da?
         const statusVorher =
             'Status' in state ? ((await this.getStateAsync(`${deviceId}.state.status`)) || {}).val : null;
@@ -1154,8 +1188,12 @@ class MieleLocal extends utils.Adapter {
         // Rohantwort kennt keine Uhrzeit, daher hier berechnet. Minutengenau, das genuegt fuers Ende.
         if ('RemainingTime' in state) {
             const remMin = objdef.timeToMinutes(state.RemainingTime);
-            if (remMin && remMin > 0) {
-                const end = new Date(Date.now() + (startMin + remMin) * 60000);
+            // Geschaetzte Restzeit abgelaufen, Programm laeuft noch ("gleich fertig"): Ende = jetzt,
+            // nicht leer - 0 hiesse fuer Skripte "kein Programm".
+            const ueberzogen =
+                !(remMin > 0) && !!(this._restzeit && this._restzeit[deviceId] && this._restzeit[deviceId].geschaetzt);
+            if ((remMin && remMin > 0) || ueberzogen) {
+                const end = new Date(Date.now() + (startMin + (remMin || 0)) * 60000);
                 await this.setStateAsync(`${deviceId}.state.estimatedEndTime`, { val: end.getTime(), ack: true });
                 const hh = String(end.getHours()).padStart(2, '0');
                 const mm = String(end.getMinutes()).padStart(2, '0');
@@ -1172,10 +1210,14 @@ class MieleLocal extends utils.Adapter {
         // Fortschritt fuer den Balken auf der Geraetekarte: verstrichen / (verstrichen + Rest).
         if ('RemainingTime' in state || 'ElapsedTime' in state || statusVal != null) {
             const lies = async sub => ((await this.getStateAsync(`${deviceId}.state.${sub}`)) || {}).val;
-            const prozent = fortschritt(
-                statusVal != null ? statusVal : await lies('status'),
-                await lies('elapsedMinutes'),
-                await lies('remainingMinutes'),
+            const status = statusVal != null ? statusVal : await lies('status');
+            const rest = await lies('remainingMinutes');
+            const geschaetzt = !!(this._restzeit && this._restzeit[deviceId] && this._restzeit[deviceId].geschaetzt);
+            const prozent = restzeit.fortschrittGeschaetzt(
+                fortschritt(status, await lies('elapsedMinutes'), rest),
+                geschaetzt,
+                status,
+                rest,
             );
             const obj = await this.getObjectAsync(`${deviceId}.state.progress`);
             if (obj) {
@@ -1216,6 +1258,68 @@ class MieleLocal extends utils.Adapter {
             }
             dev.ecoLaeuft = laeuftJetzt;
         }
+    }
+
+    /**
+     * Eingefrorene Restzeit hochrechnen (lib/restzeit.js) und state.remainingEstimated fuehren.
+     *
+     * Feldbericht Merlin123, 04.12.2026 (Trockner TE100CWP): /State meldet die Restzeit nur beim
+     * Programmstart und aendert sich danach bis zum Ende nicht mehr. Ohne Hochrechnung standen
+     * Restzeit, verstrichene Zeit, Fortschritt und Programmende den ganzen Lauf ueber still.
+     *
+     * @param {string} deviceId Geraete-ID
+     * @param {object} state Antwort von /State (nach restzeitBereinigen)
+     * @returns {Promise<object>} die Antwort, bei geschaetzter Restzeit mit den hochgerechneten
+     *          RemainingTime/ElapsedTime - das Original bleibt unveraendert
+     */
+    async restzeitSchaetzen(deviceId, state) {
+        if (!state || !('RemainingTime' in state)) {
+            return state;
+        }
+        this._restzeit = this._restzeit || {};
+        const wert = async id => {
+            const s = await this.getStateAsync(id);
+            return s ? s.val : null;
+        };
+        const statusVorher = await wert(`${deviceId}.state.status`);
+        const status = 'Status' in state ? state.Status : statusVorher;
+        // Startzeitpunkt des laufenden Programms: der offene Zyklus, sonst der gemerkte Datenpunkt
+        // (ueberlebt einen Neustart). Ein Zyklus in der Nachlaufzeit (endeSeit) zaehlt nicht.
+        const zyklus = this._cycles && this._cycles[deviceId];
+        let start = zyklus && !zyklus.endeSeit ? zyklus.start : null;
+        if (!start && this.config.cycleHistory !== false) {
+            const gemerkt = await wert(ids.h(deviceId, 'runningSince'));
+            start = typeof gemerkt === 'number' && gemerkt > 0 ? gemerkt : null;
+        }
+        const vorher = this._restzeit[deviceId] || null;
+        const e = restzeit.schritt(vorher, {
+            jetzt: Date.now(),
+            status,
+            rest: objdef.timeToMinutes(state.RemainingTime),
+            verstrichen: 'ElapsedTime' in state ? objdef.timeToMinutes(state.ElapsedTime) : null,
+            start,
+            fortsetzung: MieleLocal.LAEUFT.includes(statusVorher),
+            warGeschaetzt: (await wert(`${deviceId}.state.remainingEstimated`)) === true,
+            gespeichertVerstrichen: await wert(`${deviceId}.state.elapsedMinutes`),
+        });
+        this._restzeit[deviceId] = e.merk;
+        await this.setStateChangedAsync(`${deviceId}.state.remainingEstimated`, { val: e.geschaetzt, ack: true });
+        if (e.neu) {
+            this.log.info(
+                `${this.kennung(deviceId)}: remaining time stands still at ${objdef.timeToHHMM(state.RemainingTime)} ` +
+                    `although the programme is running - estimating it from the clock ` +
+                    `(state.remainingEstimated = true)`,
+            );
+        } else if (vorher && vorher.geschaetzt && !e.geschaetzt) {
+            this.log.debug(
+                `${this.kennung(deviceId)}: remaining time estimate ended (status ${status}, appliance reports ` +
+                    `${objdef.timeToHHMM(state.RemainingTime)})`,
+            );
+        }
+        if (!e.geschaetzt) {
+            return state;
+        }
+        return { ...state, RemainingTime: restzeit.alsZeit(e.rest), ElapsedTime: restzeit.alsZeit(e.verstrichen) };
     }
 
     /**
@@ -3999,6 +4103,8 @@ class MieleLocal extends utils.Adapter {
                 z.warum = '';
                 await this.scanSichern(deviceId);
                 this.log.info(`${deviceId}: leaf scan finished - ${f.text}`);
+                // Kein einziges Leaf hat geantwortet: das Modul spricht kein DOP2 (localControl "no").
+                await this.localControlSetzen(deviceId);
                 await this.setStateAsync(ids.s(deviceId, 'scan'), { val: false, ack: true });
                 delete this._scan[deviceId];
                 return 'warten';

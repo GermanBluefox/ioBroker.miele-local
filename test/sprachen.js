@@ -98,6 +98,7 @@ describe('Sprachen: Karten, Datenpunkte und Werte', () => {
             'control.canLightOn',
             'control.canLightOff',
             'state.progress',
+            'state.remainingEstimated',
         ]) {
             funde.push(...pruefe(`desc.${id}`, id, namen.beschreibung(id, true)));
         }

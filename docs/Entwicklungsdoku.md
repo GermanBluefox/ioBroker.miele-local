@@ -89,6 +89,22 @@ Befehle an (200/204). Der Adapter zeigt das abgeleitet in `info.localControl`.
 | Dampfgarer mit Mikrowelle DGC 7880 X | EK057S 09.14 | ✅ 200/204 | `yes` | Field-Report Issue #25 (gr2m) |
 | Geschirrspüler G7766 (US) | EK057S 09.14 | ✅ 200/204 | `yes` | Field-Report Issue #25 (gr2m) |
 | Backofen H2469BP | EK057 08.37 | ❌ 404 | `no` | eigene Messung |
+| Trockner TE100CWP | leer (protocolVersion 0) | ❌ Leaf-Scan 923/923, 0 Antworten | `no` (seit dem Scan-Kriterium) | Forum, Merlin123 (04.12.2026) |
+
+Sagt `xkmType` nichts (leer oder unbekannt), setzt ein **vollständiger Leaf-Scan ohne eine einzige
+Antwort** `info.localControl` auf `no` – ein Modul, das kein Leaf beantwortet, spricht kein DOP2.
+Mindestens eine bestätigte Absage (404/101) muss dabei sein; Störungen und Überlast allein belegen nichts.
+
+**Eingefrorene Restzeit (TE100CWP):** `/State` meldet `RemainingTime [2,35]` / `ElapsedTime [0,0]`
+nur beim Programmstart und ändert sich bis Status 7 (Phase 11012) nicht mehr; Display und App zählen
+dabei herunter. Der Adapter erkennt das (Status 5, ERSTES Wertepaar des Laufs mit Restzeit > 0 und
+verstrichener Zeit 0, ≥ 3 min Betriebszeit und ≥ 2 weitere Abfragen unverändert) und rechnet
+Rest-/verstrichene Zeit, Ende und Fortschritt nach der Uhr hoch; Kennzeichen
+`state.remainingEstimated`. Pause (6) und „unterbrochen“ (9) halten die Schätzung an, jeder andere
+Status oder ein neues Wertepaar vom Gerät beendet sie für den Rest des Laufs. Nach einem
+Adapterneustart während einer Schätzung geht es sofort ab dem gespeicherten `elapsedMinutes`
+weiter; sonst zählt sie ab `history.runningSince`, sofern der nicht weiter zurückliegt als die
+gemeldete Restzeit (alter Wert aus einem Vorlauf). Umsetzung: `lib/restzeit.js`, `restzeitSchaetzen` in `main.js`.
 
 Der Report bestätigt damit die EK057- vs. EK057S-Unterscheidung. Zusätzlich aus #25: ein US-Konto
 (Login-Land `us`, GroupKey aus Region EU) und der Geschirrspüler G7766 mit `ProgramID 217` =
