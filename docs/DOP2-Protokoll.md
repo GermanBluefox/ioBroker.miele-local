@@ -185,6 +185,13 @@ Danach POSTet das Gerät Zustandsänderungen an die Callback-URL (AES-verschlüs
 Authorization-Signatur). Voraussetzung: erreichbare LAN-IP (Host-Netz) UND ein Gerät mit
 `/SuperVision`-Endpunkt. Basisgeräte (EK037/EK057 hier) liefern 404 → kein Push.
 
+**Angenommen heißt nicht geliefert (Issue #25, H 7880 BPX mit EK057 08.37):** Dort nahm das Modul die
+Anmeldung an (`PUT SuperVision/<ourFab>` → 204, alle vier `POST /Subscriptions` → 201, alle 4 min erneuert),
+schickte aber in 17 h – darunter ein ganzer Backvorgang mit Status 2 → 5 → 7 – keinen einzigen Push. Eingehend
+kamen nur Handshakes (`GET /Devices/` und `GET /Devices/<peer>/Ident/`, etwa alle 13 min), und der eigene
+Peer tauchte nie in der `SuperVision/`-Liste des Ofens auf. Für EK057 bleibt das Abfragen von `/State` der
+einzige Weg, auch wenn die Anmeldung scheinbar klappt.
+
 ## 7. Beobachtete Fehlercodes
 
 | Code | Bedeutung im Kontext |
